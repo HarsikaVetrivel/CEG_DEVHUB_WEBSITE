@@ -1,66 +1,82 @@
+
 import 'dotenv/config';
-import bcrypt from 'bcryptjs';
-import mongoose from 'mongoose';
 
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import User from '../models/User.js';
 
 async function seedAdmin() {
+  let connected = false;
+
   try {
-    const username = process.env.ADMIN_EMAIL?.trim();
-    const plainPassword = process.env.ADMIN_PASSWORD;
-    if (!username || !plainPassword) {
-      throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD before running the admin seed script.');
+    const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+    if (!adminEmail) {
+      throw new Error('ADMIN_EMAIL environment variable is required.');
     }
-    if (plainPassword.length < 12) {
-      throw new Error('ADMIN_PASSWORD must be at least 12 characters long.');
+
+    if (adminEmail !== '2023103588@student.annauniv.edu') {
+      throw new Error('Unexpected admin email. Aborting.');
     }
 
     console.log('Connecting to MongoDB...');
     await connectDatabase();
+    connected = true;
 
-    const passwordHash = await bcrypt.hash(plainPassword, 12);
+    console.log('Connected successfully.');
 
-    // Upsert admin user
-    const existingUser = await User.findOne({ email: username });
+    // Find the existing account
+    const user = await User.findOne({ email: adminEmail });
 
-    if (existingUser) {
-      console.log(`Found existing user with email/username "${username}". Updating role and password...`);
-      existingUser.fullName = 'DevHub Administrator';
-      existingUser.passwordHash = passwordHash;
-      existingUser.role = 'ADMIN';
-      existingUser.isActive = true;
-      existingUser.emailVerified = true;
-      await existingUser.save();
-      console.log(`✅ Admin user "${username}" updated successfully!`);
-    } else {
-      console.log(`Creating new admin user "${username}"...`);
-      await User.create({
-        fullName: 'DevHub Administrator',
-        email: username,
-        passwordHash,
-        role: 'ADMIN',
-        isActive: true,
-        emailVerified: true,
-      });
-      console.log(`✅ Admin user "${username}" created successfully!`);
+    if (!user) {
+      throw new Error('Account not found. No changes made.');
     }
 
-    const adminInDb = await User.findOne({ email: username }).select('+passwordHash');
-    console.log('Verification:');
-    console.log(`- ID: ${adminInDb?._id}`);
-    console.log(`- Email/Username: ${adminInDb?.email}`);
-    console.log(`- Full Name: ${adminInDb?.fullName}`);
-    console.log(`- Role: ${adminInDb?.role}`);
-    console.log(`- Active: ${adminInDb?.isActive}`);
-    console.log(`- Password Matches: ${await adminInDb?.comparePassword(plainPassword)}`);
+    // Prevent unintended account modifications
+    if (user.role === 'ADMIN') {
+      console.log('Account is already an ADMIN.');
+    } else if (user.role === 'STUDENT') {
+      user.role = 'ADMIN';
 
-    await disconnectDatabase();
-    console.log('Disconnected from MongoDB.');
-    process.exit(0);
+      // Preserve password, profile and email verification.
+      await user.save();
+
+      console.log('Existing account promoted to ADMIN!');
+    } else {
+      throw new Error('Unexpected user role. Promotion aborted.');
+    }
+
+    // Verify promotion
+    const admin = await User.findOne({ email: adminEmail });
+
+    if (!admin || admin.role !== 'ADMIN' || !admin.isActive) {
+      throw new Error('Admin verification failed.');
+    }
+
+    console.log('\n========== ADMIN VERIFICATION ==========');
+    console.log(`Email: ${admin.email}`);
+    console.log(`Name: ${admin.fullName}`);
+    console.log(`Role: ${admin.role}`);
+    console.log(`Active: ${admin.isActive}`);
+    console.log(`Email Verified: ${admin.emailVerified}`);
+    console.log('Password: Preserved');
+    console.log('========================================');
+
+    console.log('\nAdmin promotion completed successfully!');
+
   } catch (error) {
-    console.error('❌ Error seeding admin user:', error);
-    process.exit(1);
+    console.error('\nAdmin promotion failed:', error);
+    process.exitCode = 1;
+
+  } finally {
+    if (connected) {
+      try {
+        await disconnectDatabase();
+        console.log('Disconnected from MongoDB.');
+      } catch (error) {
+        console.error('Database disconnection failed:', error);
+        process.exitCode = 1;
+      }
+    }
   }
 }
 
