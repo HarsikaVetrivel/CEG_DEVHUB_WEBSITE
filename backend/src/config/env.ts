@@ -14,6 +14,9 @@ const KNOWN_INSECURE_SECRETS = new Set([
 
 const nodeEnvironment = process.env.NODE_ENV ?? 'development';
 const sessionSecret = process.env.SESSION_SECRET;
+const googleSheetsPollIntervalMs = Number(
+  process.env.GOOGLE_SHEETS_POLL_INTERVAL_MS ?? 300_000,
+);
 
 if (!sessionSecret) {
   throw new Error(
@@ -34,6 +37,14 @@ if (sessionSecret.length < 32) {
   throw new Error(
     `SESSION_SECRET must be at least 32 characters long (currently ${sessionSecret.length}).`,
   );
+}
+
+if (
+  !Number.isInteger(googleSheetsPollIntervalMs) ||
+  googleSheetsPollIntervalMs < 30_000 ||
+  googleSheetsPollIntervalMs > 86_400_000
+) {
+  throw new Error('GOOGLE_SHEETS_POLL_INTERVAL_MS must be between 30000 and 86400000.');
 }
 
 export const env = {
@@ -58,6 +69,29 @@ export const env = {
   BREVO_API_KEY: process.env.BREVO_API_KEY ?? '',
 
   EMAIL_FROM: process.env.EMAIL_FROM ?? '',
+
+  // ── SMTP configuration — retained for compatibility ────────
+  SMTP_HOST: process.env.SMTP_HOST,
+
+  SMTP_PORT: Number(process.env.SMTP_PORT ?? 587),
+
+  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
+
+  SMTP_USER: process.env.SMTP_USER,
+
+  SMTP_PASS: process.env.SMTP_PASS,
+
+  SMTP_FROM:
+    process.env.SMTP_FROM ??
+    'CEG DEV HUB <noreply@cegdevhub.local>',
+
+  // ── Google Sheets hackathon monitoring ─────────────────────
+  GOOGLE_SHEETS_SPREADSHEET_ID:
+    process.env.GOOGLE_SHEETS_SPREADSHEET_ID ?? '1KBYA3HGRXM5FsmbU84S3XOislGFerRLaPEX0vHMK1Ww',
+  GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL: process.env.GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL ?? '',
+  GOOGLE_SHEETS_PRIVATE_KEY: (process.env.GOOGLE_SHEETS_PRIVATE_KEY ?? '').replace(/\\n/g, '\n'),
+  GOOGLE_SHEETS_WORKSHEET: process.env.GOOGLE_SHEETS_WORKSHEET ?? '',
+  GOOGLE_SHEETS_POLL_INTERVAL_MS: googleSheetsPollIntervalMs,
 };
 
 // ── Warn about missing email config at startup (dev only) ───────────
@@ -75,19 +109,3 @@ if (nodeEnvironment !== 'test') {
     );
   }
 }
-
-  // ── SMTP configuration — retained for compatibility ────────
-  SMTP_HOST: process.env.SMTP_HOST,
-
-  SMTP_PORT: Number(process.env.SMTP_PORT ?? 587),
-
-  SMTP_SECURE: process.env.SMTP_SECURE === 'true',
-
-  SMTP_USER: process.env.SMTP_USER,
-
-  SMTP_PASS: process.env.SMTP_PASS,
-
-  SMTP_FROM:
-    process.env.SMTP_FROM ??
-    'CEG DEV HUB <noreply@cegdevhub.local>',
-};

@@ -61,6 +61,9 @@ const uniqueSlug = async (base: string, excludeId?: string): Promise<string> => 
   }
 };
 
+export const createUniqueHackathonSlug = async (name: string, date: string): Promise<string> =>
+  uniqueSlug(slugify(name, date));
+
 // ── List all (admin sees every listing status) ────────────────────
 export const adminListHackathons = async (page = 1, limit = 20, q?: string, listingStatus?: string) => {
   const filter: mongoose.QueryFilter<unknown> = {};
@@ -95,8 +98,7 @@ export const adminCreateHackathon = async (
   payload: AdminHackathonPayload,
   adminId: string,
 ) => {
-  const baseSlug = slugify(payload.name, payload.startDate);
-  const slug = await uniqueSlug(baseSlug);
+  const slug = await createUniqueHackathonSlug(payload.name, payload.startDate);
 
   const hackathon = await Hackathon.create({
     ...payload,

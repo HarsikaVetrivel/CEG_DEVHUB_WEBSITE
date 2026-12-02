@@ -19,3 +19,13 @@ services:
         sync: false
       - key: APP_URL
         sync: false
+      - key: GOOGLE_SHEETS_SPREADSHEET_ID
+        value: 1KBYA3HGRXM5FsmbU84S3XOislGFerRLaPEX0vHMK1Ww
+      - key: GOOGLE_SHEETS_WORKSHEET
+        sync: false
+      - key: GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL
+        sync: false
+      - key: GOOGLE_SHEETS_PRIVATE_KEY
+        sync: false
+      - key: GOOGLE_SHEETS_POLL_INTERVAL_MS
+        value: 300000

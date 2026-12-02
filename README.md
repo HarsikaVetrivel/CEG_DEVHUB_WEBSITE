@@ -74,6 +74,24 @@ CEG_DEVHUB_WEBSITE/
 - Supported modes: `ONLINE`, `OFFLINE`, `HYBRID`
 - Domain tags, eligibility, team-size constraints, prize details, required skills
 
+### Google Sheet Hackathon Sync
+- The external agent owns scraping and appends hackathon records to the configured Google Sheet; the backend does not scrape event sites or append new hackathons to the Sheet.
+- The backend reads the sheet at startup and polls it every 5 minutes by default (`GOOGLE_SHEETS_POLL_INTERVAL_MS`).
+- New complete, unique rows are added to MongoDB as `PENDING`; they only appear in the existing public directory after an admin publishes them.
+- Rows missing required fields are logged as `NEEDS_REVIEW` and are not added to MongoDB. The backend never edits the agent-owned sheet.
+- Duplicate external IDs and records matching an existing hackathon's normalized name, organizer, and start date are not inserted again.
+- The first worksheet is used unless `GOOGLE_SHEETS_WORKSHEET` is set. Header names can use common aliases (for example `Name`/`Title`, `Organizer`/`Organiser`, and `Registration URL`/`Registration Link`). Include name, organizer, registration URL, start date, end date, and registration deadline columns for records to import. Use ISO 8601 dates to avoid spreadsheet locale ambiguity.
+- Required headers are `Name`, `Organizer`, `Registration URL` (or `Source URL`), `Start Date`, `End Date`, and `Registration Deadline`. Recommended additional headers are `Description`, `Location`, `Mode`, `Domains`, `Eligibility`, `Minimum Team Size`, `Maximum Team Size`, `Prize Details`, `Required Skills`, `Source Type`, `Source URL`, and `External Source ID`.
+
+To enable the importer:
+1. Create a Google Cloud service account and enable the Google Sheets API for its project.
+2. Share the provided spreadsheet with the service-account email as a **Viewer**. The backend only needs read access. Keep the private key out of source control and chat.
+3. Configure `GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_SHEETS_PRIVATE_KEY` as private backend environment variables. For Render, enter the private key as a secret; escaped `\n` line breaks are supported.
+4. Optionally set `GOOGLE_SHEETS_WORKSHEET` to a tab name and adjust `GOOGLE_SHEETS_POLL_INTERVAL_MS` (milliseconds). If omitted, the first worksheet and a five-minute polling interval are used.
+5. Set the same environment variables in the local backend `.env` to run the integration locally.
+
+The spreadsheet ID and default five-minute polling interval are configured in `.env.example` and `render.yaml`. The service-account credentials are intentionally not included. The importer logs a warning and stays disabled until credentials are configured. Imported records follow the existing admin moderation workflow.
+
 ### Student Dashboard (`/dashboard`)
 - Bookmarks: add / remove hackathons, persisted in MongoDB
 - Notifications: in-app notification list, mark-as-read
