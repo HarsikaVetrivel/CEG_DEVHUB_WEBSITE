@@ -65,7 +65,7 @@ const hackathonSchema = new mongoose.Schema(
         message: 'Event end date must be on or after the start date.',
       },
     },
-    registrationDeadline: { type: Date, required: true },
+    registrationDeadline: { type: Date },
     location: { type: String, required: true, trim: true, maxlength: 200 },
     mode: { type: String, enum: HACKATHON_MODES, required: true },
     domains: {

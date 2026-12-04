@@ -56,7 +56,7 @@ const importRow = async (
     };
   }
 
-  if (!item.startDate || !item.endDate || !item.registrationDeadline) {
+  if (!item.startDate || !item.endDate) {
     return { status: 'NEEDS_REVIEW', reviewNotes: 'Required event dates are missing or invalid.' };
   }
 
@@ -86,7 +86,7 @@ const importRow = async (
       registrationUrl: item.registrationUrl,
       startDate: item.startDate,
       endDate: item.endDate,
-      registrationDeadline: item.registrationDeadline,
+      registrationDeadline: item.registrationDeadline ?? undefined,
       location: item.location,
       mode: item.mode,
       domains: item.domains,

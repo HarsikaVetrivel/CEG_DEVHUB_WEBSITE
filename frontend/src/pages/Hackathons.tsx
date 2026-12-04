@@ -19,7 +19,7 @@ type Hackathon = {
   registrationUrl: string;
   startDate: string;
   endDate: string;
-  registrationDeadline: string;
+  registrationDeadline?: string | null;
   location: string;
   mode: (typeof modes)[number];
   domains: string[];
@@ -62,10 +62,12 @@ const prettyLabel = (value: string) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-    new Date(value),
-  );
+const formatDate = (value?: string | null) =>
+  value
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date(value),
+      )
+    : 'Not provided';
 
 const readErrorMessage = (body: unknown) => {
   if (body && typeof body === 'object' && 'error' in body) {

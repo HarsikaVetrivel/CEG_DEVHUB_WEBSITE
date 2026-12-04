@@ -9,7 +9,7 @@ type LandingHackathon = {
   organizer: string;
   location: string;
   mode: string;
-  registrationDeadline: string;
+  registrationDeadline?: string | null;
   startDate: string;
   domains: string[];
   lifecycleStatus: string;
@@ -27,8 +27,10 @@ const domainOptions = [
   'Cybersecurity', 'IoT', 'Cloud', 'Data Science', 'AR/VR', 'Open Innovation',
 ];
 
-const formatDate = (value: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value));
+const formatDate = (value?: string | null) =>
+  value
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value))
+    : 'Not provided';
 
 function useFeaturedHackathons() {
   const [hackathons, setHackathons] = useState<LandingHackathon[]>([]);

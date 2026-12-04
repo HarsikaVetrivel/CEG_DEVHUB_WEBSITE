@@ -95,8 +95,27 @@ describe('Google Sheet hackathon mapping', () => {
 
     expect(mapped.blockingIssues).toContain('A valid HTTP(S) registration URL is required.');
     expect(mapped.blockingIssues).toContain(
-      'Valid start date, end date, and registration deadline are required.',
+      'Valid start and end dates are required.',
     );
+  });
+
+  it('accepts a blank registration deadline but rejects an invalid supplied deadline', () => {
+    const withoutDeadline = mapSheetHackathon(
+      createRow({ registrationDeadline: '' }),
+      new Date('2026-12-01T00:00:00Z'),
+    );
+    const invalidDeadline = mapSheetHackathon(
+      createRow({ registrationDeadline: 'not-a-date' }),
+      new Date('2026-12-01T00:00:00Z'),
+    );
+
+    expect(withoutDeadline.registrationDeadline).toBeNull();
+    expect(withoutDeadline.blockingIssues).toEqual([]);
+    expect(invalidDeadline.blockingIssues).toContain('Registration deadline is invalid.');
+  });
+
+  it('maps the scraper mode label "In Person" to OFFLINE', () => {
+    expect(mapSheetHackathon(createRow({ mode: 'In Person' })).mode).toBe('OFFLINE');
   });
 
   it('accepts spreadsheet serial dates and a combined team-size range', () => {

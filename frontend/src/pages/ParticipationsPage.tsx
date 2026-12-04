@@ -15,7 +15,7 @@ type Participation = {
   completedAt: string | null;
   hackathon?: {
     _id: string; name: string; slug: string; organizer: string;
-    startDate: string; endDate: string; registrationDeadline: string;
+    startDate: string; endDate: string; registrationDeadline?: string | null;
     domains: string[]; mode: string;
   };
 };

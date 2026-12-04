@@ -82,7 +82,7 @@ export const syncBookmarkReminders = async (userId: string, hackathonId: string)
   const now = new Date();
   const deadlineAt = hackathon.registrationDeadline;
   const schedules =
-    preferences.enabled && deadlineAt > now
+    preferences.enabled && deadlineAt && deadlineAt > now
       ? preferences.daysBefore
           .map((daysBefore) => {
             const scheduledAt = scheduleForDeadline(deadlineAt, daysBefore, preferences.timeZone);

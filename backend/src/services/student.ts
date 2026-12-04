@@ -261,7 +261,9 @@ export const getStudentListingState = async (userId: string, hackathonId: string
   if (!hackathon || !user) return null;
 
   const activeReminders =
-    user.reminderPreferences.enabled && hackathon.registrationDeadline > new Date()
+    user.reminderPreferences.enabled &&
+    hackathon.registrationDeadline &&
+    hackathon.registrationDeadline > new Date()
       ? user.reminderPreferences.daysBefore.map((daysBefore) => ({
           daysBefore,
           dedupeKey: getReminderKey(

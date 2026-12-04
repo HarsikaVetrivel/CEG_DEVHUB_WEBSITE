@@ -19,7 +19,7 @@ type AdminHackathon = {
   domains: string[];
   startDate: string;
   endDate: string;
-  registrationDeadline: string;
+  registrationDeadline?: string | null;
   listingStatus: HackathonListingStatus;
   lifecycleStatus: HackathonLifecycleStatus;
   description: string;
@@ -50,7 +50,7 @@ const STATUS_COLORS: Record<HackathonListingStatus, string> = {
   REJECTED:  'bg-rose-500/15 text-rose-300 border-rose-500/30',
 };
 
-const toDateInput = (iso?: string) => (iso ? iso.slice(0, 10) : '');
+const toDateInput = (iso?: string | null) => (iso ? iso.slice(0, 10) : '');
 
 // ── Empty form state ───────────────────────────────────────────────
 const emptyForm = (): Partial<AdminHackathon> => ({
@@ -183,8 +183,8 @@ function HackathonFormModal({
               <input className="filter-input mt-1" type="date" required value={form.endDate ?? ''} onChange={field('endDate')} />
             </label>
             <label className="block text-sm text-muted">
-              Registration deadline *
-              <input className="filter-input mt-1" type="date" required value={form.registrationDeadline ?? ''} onChange={field('registrationDeadline')} />
+              Registration deadline (optional)
+              <input className="filter-input mt-1" type="date" value={form.registrationDeadline ?? ''} onChange={field('registrationDeadline')} />
             </label>
           </div>
 
@@ -419,7 +419,7 @@ function HackathonsPageInner() {
     setDeleteTarget(null);
   };
 
-  const fmt = (d?: string) =>
+  const fmt = (d?: string | null) =>
     d ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(d)) : '—';
 
   return (

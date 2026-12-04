@@ -27,7 +27,7 @@ type BookmarkItem = {
     name: string;
     slug: string;
     organizer: string;
-    registrationDeadline: string;
+    registrationDeadline?: string | null;
     startDate: string;
     location: string;
     mode: string;
@@ -69,15 +69,17 @@ type Dashboard = {
     _id: string;
     name: string;
     slug: string;
-    registrationDeadline: string;
+    registrationDeadline?: string | null;
     startDate: string;
     lifecycleStatus: string;
   }>;
   notifications: NotificationItem[];
 };
 
-const dateLabel = (date: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(date));
+const dateLabel = (date?: string | null) =>
+  date
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(date))
+    : 'Not provided';
 
 function StudentShell({
   children,

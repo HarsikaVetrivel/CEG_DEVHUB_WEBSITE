@@ -14,7 +14,7 @@ type TeamRequest = {
   status: 'OPEN' | 'FULL' | 'CLOSED';
   createdAt: string;
   pendingApplicationCount?: number;
-  hackathon?: { name: string; slug: string; registrationDeadline: string; domains: string[] };
+  hackathon?: { name: string; slug: string; registrationDeadline?: string | null; domains: string[] };
   creator?: { fullName: string; course: string | null; yearOfStudy: number | null };
 };
 
@@ -329,7 +329,7 @@ function DiscoveryTab() {
 function MyRequestsTab() {
   const [requests, setRequests]         = useState<TeamRequest[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [hackathons, setHackathons]     = useState<Array<{ _id: string; name: string; registrationDeadline: string }>>([]);
+  const [hackathons, setHackathons]     = useState<Array<{ _id: string; name: string; registrationDeadline?: string | null }>>([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState('');
   const [busy, setBusy]                 = useState<string | null>(null);
@@ -346,7 +346,7 @@ function MyRequestsTab() {
       const [rRes, aRes, hRes] = await Promise.all([
         apiFetch<{ data: { items: TeamRequest[] } }>('/api/v1/student/team-requests?limit=50'),
         apiFetch<{ data: { items: Application[] } }>('/api/v1/student/team-applications?limit=50'),
-        apiFetch<{ data: { items: Array<{ _id: string; name: string; registrationDeadline: string }> } }>(
+        apiFetch<{ data: { items: Array<{ _id: string; name: string; registrationDeadline?: string | null }> } }>(
           '/api/v1/hackathons?limit=50',
         ),
       ]);

@@ -20,7 +20,7 @@ export type AdminHackathonPayload = {
   registrationUrl: string;
   startDate: string;
   endDate: string;
-  registrationDeadline: string;
+  registrationDeadline?: string;
   location: string;
   mode: HackathonMode;
   domains: HackathonDomain[];

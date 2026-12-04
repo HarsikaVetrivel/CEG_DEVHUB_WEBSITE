@@ -99,7 +99,13 @@ const parseMode = (input: string): HackathonMode | null => {
   const direct = modeLookup.get(normalized);
   if (direct) return direct;
   if (normalized.includes('hybrid')) return 'HYBRID';
-  if (normalized.includes('offline') || normalized.includes('in-person')) return 'OFFLINE';
+  if (
+    normalized.includes('offline') ||
+    normalized.includes('in-person') ||
+    normalized.includes('in person')
+  ) {
+    return 'OFFLINE';
+  }
   if (normalized.includes('online') || normalized.includes('virtual')) return 'ONLINE';
   return null;
 };
@@ -159,10 +165,13 @@ export const mapSheetHackathon = (
   if (!validHttpUrl(registrationUrl)) {
     blockingIssues.push('A valid HTTP(S) registration URL is required.');
   }
-  if (!startDate || !endDate || !registrationDeadline) {
-    blockingIssues.push('Valid start date, end date, and registration deadline are required.');
+  if (!startDate || !endDate) {
+    blockingIssues.push('Valid start and end dates are required.');
   } else if (endDate < startDate) {
     blockingIssues.push('Event end date is earlier than its start date.');
+  }
+  if (value(row, 'registrationDeadline') && !registrationDeadline) {
+    blockingIssues.push('Registration deadline is invalid.');
   }
 
   const description =

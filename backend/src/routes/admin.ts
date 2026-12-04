@@ -31,7 +31,10 @@ const hackathonBodySchema = z.object({
   registrationUrl: z.string().url('Must be a valid URL.'),
   startDate: z.string().datetime({ offset: true }).or(z.string().date()),
   endDate: z.string().datetime({ offset: true }).or(z.string().date()),
-  registrationDeadline: z.string().datetime({ offset: true }).or(z.string().date()),
+  registrationDeadline: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().datetime({ offset: true }).or(z.string().date()).optional(),
+  ),
   location: z.string().trim().min(2).max(200),
   mode: z.enum(HACKATHON_MODES),
   domains: z.array(z.enum(HACKATHON_DOMAINS)).min(1, 'At least one domain required.'),
