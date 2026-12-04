@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { resolveSheetHeaders } from '../src/services/googleSheets.js';
 import { mapSheetHackathon } from '../src/services/sheetHackathon.js';
 import type { HackathonSheetRow } from '../src/services/googleSheets.js';
 
@@ -28,6 +29,37 @@ const createRow = (values: Record<string, string>): HackathonSheetRow => ({
 });
 
 describe('Google Sheet hackathon mapping', () => {
+  it('recognizes the scraper script column headers', () => {
+    const headers = resolveSheetHeaders([
+      'Hackathon Name',
+      'Platform',
+      'Theme / Category',
+      'Organizer',
+      'Prize Pool',
+      'Mode',
+      'Team Eligibility',
+      'Registration Link',
+      'Participation Restriction',
+      'Location',
+      'Start Date',
+      'End Date',
+      'Registration Deadline',
+      'Scraped At',
+    ]);
+
+    expect(headers.get('name')).toBe(0);
+    expect(headers.get('sourceType')).toBe(1);
+    expect(headers.get('domains')).toBe(2);
+    expect(headers.get('organizer')).toBe(3);
+    expect(headers.get('prizeDetails')).toBe(4);
+    expect(headers.get('teamSize')).toBe(6);
+    expect(headers.get('registrationUrl')).toBe(7);
+    expect(headers.get('eligibility')).toBe(8);
+    expect(headers.get('startDate')).toBe(10);
+    expect(headers.get('endDate')).toBe(11);
+    expect(headers.get('registrationDeadline')).toBe(12);
+  });
+
   it('maps complete agent rows to supported application fields', () => {
     const mapped = mapSheetHackathon(
       createRow({}),

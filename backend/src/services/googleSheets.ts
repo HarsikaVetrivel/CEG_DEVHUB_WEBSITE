@@ -55,14 +55,27 @@ const HEADER_ALIASES: Record<string, string[]> = {
   ],
   location: ['location', 'venue', 'city'],
   mode: ['mode', 'event mode', 'format'],
-  domains: ['domains', 'domain', 'category', 'categories', 'track', 'tracks'],
-  eligibility: ['eligibility', 'who can apply', 'eligible participants'],
+  domains: [
+    'domains',
+    'domain',
+    'category',
+    'categories',
+    'theme / category',
+    'track',
+    'tracks',
+  ],
+  eligibility: [
+    'eligibility',
+    'who can apply',
+    'eligible participants',
+    'participation restriction',
+  ],
   minimumTeamSize: ['minimum team size', 'min team size', 'team size min', 'team min'],
   maximumTeamSize: ['maximum team size', 'max team size', 'team size max', 'team max'],
-  teamSize: ['team size', 'team size range'],
-  prizeDetails: ['prize details', 'prizes', 'prize', 'rewards'],
+  teamSize: ['team size', 'team size range', 'team eligibility'],
+  prizeDetails: ['prize details', 'prizes', 'prize', 'prize pool', 'rewards'],
   requiredSkills: ['required skills', 'skills', 'tags'],
-  sourceType: ['source type', 'source'],
+  sourceType: ['source type', 'source', 'platform'],
   sourceUrl: ['source url', 'source link', 'event url', 'official url'],
   lifecycleStatus: ['lifecycle status', 'event status'],
 };
@@ -72,6 +85,16 @@ let cachedTokenExpiresAt = 0;
 
 const normalizeHeader = (value: string): string =>
   value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export const resolveSheetHeaders = (headerValues: string[]): Map<string, number> => {
+  const headers = new Map<string, number>();
+  for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
+    const normalizedAliases = new Set(aliases.map(normalizeHeader));
+    const index = headerValues.findIndex((header) => normalizedAliases.has(normalizeHeader(header)));
+    if (index >= 0) headers.set(field, index);
+  }
+  return headers;
+};
 
 const base64Url = (value: string): string => Buffer.from(value).toString('base64url');
 
@@ -210,12 +233,7 @@ export class GoogleHackathonSheet {
     }
 
     const headerValues = (rows[0] ?? []).map((value) => String(value ?? ''));
-    const headers = new Map<string, number>();
-    for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
-      const normalizedAliases = new Set(aliases.map(normalizeHeader));
-      const index = headerValues.findIndex((header) => normalizedAliases.has(normalizeHeader(header)));
-      if (index >= 0) headers.set(field, index);
-    }
+    const headers = resolveSheetHeaders(headerValues);
     if (!headers.has('name') || (!headers.has('registrationUrl') && !headers.has('sourceUrl'))) {
       throw new Error(
         'The Google Sheet header row must include a Name/Title column and a Registration URL or Source URL column.',
