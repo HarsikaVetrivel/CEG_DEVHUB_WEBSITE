@@ -31,7 +31,20 @@ export const listPublishedHackathons = async (query: HackathonListQuery) => {
   }
 
   if (query.location) {
-    filter.location = new RegExp(escapeRegex(query.location), 'i');
+    const normalizedLocation = query.location.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (normalizedLocation === 'tamil nadu' || normalizedLocation === 'tamilnadu') {
+      filter.location = new RegExp(
+        'tamil\\s*nadu|,\\s*tn\\b|\\b(chennai|coimbatore|madurai|tiruchirappalli|trichy|salem|tirunelveli|vellore|erode|thanjavur|thoothukudi|tiruppur|hosur|kanchipuram|kancheepuram|chengalpattu|dindigul|nagercoil|karur|namakkal|sivakasi|kattankulathur)\\b',
+        'i',
+      );
+    } else if (
+      normalizedLocation === 'chennai, tamil nadu' ||
+      normalizedLocation === 'chennai, tamilnadu'
+    ) {
+      filter.location = /\bchennai\b/i;
+    } else {
+      filter.location = new RegExp(escapeRegex(query.location), 'i');
+    }
   }
   if (query.mode) {
     filter.mode = query.mode;

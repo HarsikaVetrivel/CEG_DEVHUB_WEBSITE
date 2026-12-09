@@ -105,3 +105,29 @@ describe('GET /api/v1/hackathons?mode=', () => {
     expect(res.status).toBe(400);
   });
 });
+
+// ── Offline location filtering (Chennai / Tamil Nadu) ──────────────────────
+
+describe('GET /api/v1/hackathons?mode=OFFLINE&location=', () => {
+  it('filters offline hackathons in Chennai', async () => {
+    await seedHackathon({ name: 'CEG Hack', slug: 'ceg-hack', mode: 'OFFLINE', location: 'CEG Campus, Chennai' });
+    await seedHackathon({ name: 'Coimbatore Hack', slug: 'cbe-hack', mode: 'OFFLINE', location: 'PSG Tech, Coimbatore, Tamil Nadu' });
+    await seedHackathon({ name: 'BLR Hack', slug: 'blr-hack', mode: 'OFFLINE', location: 'Bengaluru, Karnataka' });
+
+    const res = await request(app).get('/api/v1/hackathons?mode=OFFLINE&location=Chennai');
+    expect(res.status).toBe(200);
+    const items = (res.body as { data: { items: { slug: string }[] } }).data.items;
+    expect(items.map((item) => item.slug)).toEqual(['ceg-hack']);
+  });
+
+  it('filters offline hackathons across Tamil Nadu including Chennai', async () => {
+    await seedHackathon({ name: 'CEG Hack', slug: 'ceg-hack', mode: 'OFFLINE', location: 'CEG Campus, Chennai' });
+    await seedHackathon({ name: 'Madurai Hack', slug: 'mdu-hack', mode: 'OFFLINE', location: 'Madurai, Tamilnadu' });
+    await seedHackathon({ name: 'BLR Hack', slug: 'blr-hack', mode: 'OFFLINE', location: 'Bengaluru, Karnataka' });
+
+    const res = await request(app).get('/api/v1/hackathons?mode=OFFLINE&location=Tamil%20Nadu');
+    expect(res.status).toBe(200);
+    const items = (res.body as { data: { items: { slug: string }[] } }).data.items;
+    expect(items.map((item) => item.slug).sort()).toEqual(['ceg-hack', 'mdu-hack']);
+  });
+});

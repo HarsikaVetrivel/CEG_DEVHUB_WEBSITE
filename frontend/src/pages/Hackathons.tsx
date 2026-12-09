@@ -707,6 +707,8 @@ const STATUS_TABS = [
   { label: 'Ongoing',             value: 'ONGOING' },
 ] as const;
 
+const OFFLINE_LOCATIONS = ['Chennai', 'Tamil Nadu'] as const;
+
 export function HackathonDirectory() {
   const [searchParams] = useSearchParams();
   const [search, setSearch]   = useState('');
@@ -714,6 +716,13 @@ export function HackathonDirectory() {
   const [mode,   setMode]     = useState(() => {
     const param = searchParams.get('mode')?.toUpperCase() ?? '';
     return (modes as readonly string[]).includes(param) ? param : '';
+  });
+  const [location, setLocation] = useState(() => {
+    const modeParam = searchParams.get('mode')?.toUpperCase() ?? '';
+    const locParam = searchParams.get('location') ?? '';
+    return modeParam === 'OFFLINE' && (OFFLINE_LOCATIONS as readonly string[]).includes(locParam)
+      ? locParam
+      : '';
   });
   const [status, setStatus]   = useState('REGISTRATION_OPEN');
   const [sort,   setSort]     = useState('deadline');
@@ -730,9 +739,10 @@ export function HackathonDirectory() {
     if (search) params.set('q', search);
     if (domain) params.set('domain', domain);
     if (mode) params.set('mode', mode);
+    if (mode === 'OFFLINE' && location) params.set('location', location);
     if (status) params.set('status', status);
     return params.toString();
-  }, [page, sort, search, domain, mode, status]);
+  }, [page, sort, search, domain, mode, location, status]);
 
   // Fetch on query change
   useEffect(() => {
@@ -831,7 +841,12 @@ export function HackathonDirectory() {
             aria-label="Mode"
             className="filter-input w-auto min-w-[140px]"
             value={mode}
-            onChange={(e) => { setMode(e.target.value); setPage(1); }}
+            onChange={(e) => {
+              const nextMode = e.target.value;
+              setMode(nextMode);
+              if (nextMode !== 'OFFLINE') setLocation('');
+              setPage(1);
+            }}
           >
             <option value="">All modes</option>
             {modes.map((m) => (
@@ -840,6 +855,23 @@ export function HackathonDirectory() {
               </option>
             ))}
           </select>
+
+          {/* Location (shown for Offline mode) */}
+          {mode === 'OFFLINE' && (
+            <select
+              aria-label="Location"
+              className="filter-input w-auto min-w-[160px]"
+              value={location}
+              onChange={(e) => { setLocation(e.target.value); setPage(1); }}
+            >
+              <option value="">All locations</option>
+              {OFFLINE_LOCATIONS.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+          )}
 
           {/* Sort */}
           <select
@@ -860,11 +892,11 @@ export function HackathonDirectory() {
             Search
           </button>
 
-          {(search || domain || mode) && (
+          {(search || domain || mode || location) && (
             <button
               type="button"
               className="rounded-full border border-border px-5 py-2.5 text-sm text-muted transition hover:border-primary/50 hover:text-text"
-              onClick={() => { setSearch(''); setDomain(''); setMode(''); setPage(1); }}
+              onClick={() => { setSearch(''); setDomain(''); setMode(''); setLocation(''); setPage(1); }}
             >
               Clear
             </button>
@@ -918,7 +950,7 @@ export function HackathonDirectory() {
                 </p>
                 <button
                   className="mt-5 rounded-full border border-border px-5 py-2.5 text-sm text-muted hover:border-primary/50 hover:text-text"
-                  onClick={() => { setSearch(''); setDomain(''); setMode(''); setStatus(''); setPage(1); }}
+                  onClick={() => { setSearch(''); setDomain(''); setMode(''); setLocation(''); setStatus(''); setPage(1); }}
                 >
                   Show all
                 </button>
