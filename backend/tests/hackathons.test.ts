@@ -81,3 +81,27 @@ describe('GET /api/v1/hackathons?q=', () => {
     expect((res.body as { data: { items: unknown[] } }).data.items).toHaveLength(2);
   });
 });
+
+// ── Mode filtering using ?mode= param ──────────────────────────────────────
+
+describe('GET /api/v1/hackathons?mode=', () => {
+  it.each(['ONLINE', 'OFFLINE', 'HYBRID'] as const)(
+    'filters hackathons by %s mode',
+    async (targetMode) => {
+      await seedHackathon({ name: 'Online Hack', slug: 'online-hack', mode: 'ONLINE' });
+      await seedHackathon({ name: 'Offline Hack', slug: 'offline-hack', mode: 'OFFLINE' });
+      await seedHackathon({ name: 'Hybrid Hack', slug: 'hybrid-hack', mode: 'HYBRID' });
+
+      const res = await request(app).get(`/api/v1/hackathons?mode=${targetMode}`);
+      expect(res.status).toBe(200);
+      const items = (res.body as { data: { items: { mode: string }[] } }).data.items;
+      expect(items).toHaveLength(1);
+      expect(items[0]!.mode).toBe(targetMode);
+    },
+  );
+
+  it('rejects invalid mode filter with 400', async () => {
+    const res = await request(app).get('/api/v1/hackathons?mode=INVALID');
+    expect(res.status).toBe(400);
+  });
+});

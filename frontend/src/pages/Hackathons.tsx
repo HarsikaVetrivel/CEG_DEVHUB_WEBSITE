@@ -711,6 +711,10 @@ export function HackathonDirectory() {
   const [searchParams] = useSearchParams();
   const [search, setSearch]   = useState('');
   const [domain, setDomain]   = useState(() => searchParams.get('domain') ?? '');
+  const [mode,   setMode]     = useState(() => {
+    const param = searchParams.get('mode')?.toUpperCase() ?? '';
+    return (modes as readonly string[]).includes(param) ? param : '';
+  });
   const [status, setStatus]   = useState('REGISTRATION_OPEN');
   const [sort,   setSort]     = useState('deadline');
   const [page,   setPage]     = useState(1);
@@ -725,9 +729,10 @@ export function HackathonDirectory() {
     const params = new URLSearchParams({ page: String(page), limit: '12', sort });
     if (search) params.set('q', search);
     if (domain) params.set('domain', domain);
+    if (mode) params.set('mode', mode);
     if (status) params.set('status', status);
     return params.toString();
-  }, [page, sort, search, domain, status]);
+  }, [page, sort, search, domain, mode, status]);
 
   // Fetch on query change
   useEffect(() => {
@@ -812,6 +817,7 @@ export function HackathonDirectory() {
 
           {/* Domain */}
           <select
+            aria-label="Domain"
             className="filter-input w-auto min-w-[160px]"
             value={domain}
             onChange={(e) => { setDomain(e.target.value); setPage(1); }}
@@ -820,8 +826,24 @@ export function HackathonDirectory() {
             {DOMAINS.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
 
+          {/* Mode */}
+          <select
+            aria-label="Mode"
+            className="filter-input w-auto min-w-[140px]"
+            value={mode}
+            onChange={(e) => { setMode(e.target.value); setPage(1); }}
+          >
+            <option value="">All modes</option>
+            {modes.map((m) => (
+              <option key={m} value={m}>
+                {prettyLabel(m)}
+              </option>
+            ))}
+          </select>
+
           {/* Sort */}
           <select
+            aria-label="Sort by"
             className="filter-input w-auto min-w-[180px]"
             value={sort}
             onChange={(e) => { setSort(e.target.value); setPage(1); }}
@@ -838,11 +860,11 @@ export function HackathonDirectory() {
             Search
           </button>
 
-          {(search || domain) && (
+          {(search || domain || mode) && (
             <button
               type="button"
               className="rounded-full border border-border px-5 py-2.5 text-sm text-muted transition hover:border-primary/50 hover:text-text"
-              onClick={() => { setSearch(''); setDomain(''); setPage(1); }}
+              onClick={() => { setSearch(''); setDomain(''); setMode(''); setPage(1); }}
             >
               Clear
             </button>
@@ -896,7 +918,7 @@ export function HackathonDirectory() {
                 </p>
                 <button
                   className="mt-5 rounded-full border border-border px-5 py-2.5 text-sm text-muted hover:border-primary/50 hover:text-text"
-                  onClick={() => { setSearch(''); setDomain(''); setStatus(''); setPage(1); }}
+                  onClick={() => { setSearch(''); setDomain(''); setMode(''); setStatus(''); setPage(1); }}
                 >
                   Show all
                 </button>
