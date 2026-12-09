@@ -19,11 +19,6 @@ export const createTeamRequest = async (
     maxTeamSize: number;
   },
 ) => {
-  // Only verified students may create team requests
-  const creator = await User.findById(creatorId).select('emailVerified');
-  if (!creator?.emailVerified)
-    throw createError(403, 'You must verify your email before creating a team request.');
-
   const hackathon = await Hackathon.findOne({
     _id: payload.hackathonId,
     listingStatus: 'PUBLISHED',
@@ -149,10 +144,8 @@ export const browseTeamRequests = async (
 export const applyToTeam = async (applicantId: string, requestId: string, message: string) => {
   if (!mongoose.isValidObjectId(requestId)) throw createError(400, 'Invalid request ID.');
 
-  // Only verified students may apply to teams
-  const applicantUser = await User.findById(applicantId).select('emailVerified fullName');
-  if (!applicantUser?.emailVerified)
-    throw createError(403, 'You must verify your email before applying to a team.');
+  const applicantUser = await User.findById(applicantId).select('fullName');
+  if (!applicantUser) throw createError(404, 'Student account not found.');
 
   const teamRequest = await TeamRequest.findById(requestId).populate('hackathonId', 'name');
   if (!teamRequest || teamRequest.status !== 'OPEN')

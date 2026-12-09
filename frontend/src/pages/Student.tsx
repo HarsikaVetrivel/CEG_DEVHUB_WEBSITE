@@ -321,23 +321,6 @@ export function StudentDashboard() {
   return (
     <StudentShell title={`Welcome, ${dashboard.profile.fullName}`}>
 
-      {/* ── Email verification banner ── */}
-      {!dashboard.profile.emailVerified && (
-        <div className="mb-6 flex items-start gap-3 rounded-[20px] border border-amber-500/30 bg-amber-500/10 px-5 py-4">
-          <span className="mt-0.5 shrink-0 text-amber-400" aria-hidden="true">⚠</span>
-          <div>
-            <p className="font-semibold text-amber-200">Your email address is not verified.</p>
-            <p className="mt-1 text-sm text-amber-200/70">
-              Email verification is managed by your platform administrator. Contact{' '}
-              <a href="mailto:devhubadmin@ceg.ac.in" className="underline hover:text-amber-100">
-                devhubadmin@ceg.ac.in
-              </a>{' '}
-              if you need your account verified.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* ── Summary cards ── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-[24px] border border-border bg-card p-5">
